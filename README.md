@@ -1,45 +1,97 @@
 <div align="center">
 
-# FleetNotch
+# Painel Notch
 
-### Your whole fleet, in the notch.
+### Your whole working day, in the MacBook notch.
 
-Every Mac, every server, every AI agent and AI subscription you run, at a glance from the top of your screen.<br>
-Native macOS. Read-only. No server, no account, nothing installed on the machines it watches.
-
-[![Instagram @eduardocavalcanti](https://img.shields.io/badge/Instagram-@eduardocavalcanti-E4405F?logo=instagram&logoColor=white)](https://www.instagram.com/eduardocavalcanti/)<br>
-**Built by [Edu Cavalcanti](https://www.instagram.com/eduardocavalcanti/).** I share how I run my companies with AI agents and a fleet of Macs: follow along on Instagram, [@eduardocavalcanti](https://www.instagram.com/eduardocavalcanti/).
+A native macOS app for people who run their work from **one Mac**: your machines, AI coding agents and AI subscription limits,<br>
+plus your **client websites, git repositories and weekly focus**, at a glance from the top of the screen.<br>
+Read-only. No server, no account, secrets in the Keychain.
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white)](#install)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-F05138?logo=swift&logoColor=white)](#architecture)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B%20(stdlib%20only)-3776AB?logo=python&logoColor=white)](#architecture)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Read-only](https://img.shields.io/badge/data-read--only-2ea44f)](#privacy--security)
-[![CI](https://github.com/bisnishub/fleetnotch/actions/workflows/ci.yml/badge.svg)](https://github.com/bisnishub/fleetnotch/actions)
+[![Fork of FleetNotch](https://img.shields.io/badge/fork%20of-FleetNotch-555)](https://github.com/bisnishub/fleetnotch)
 
-<img src="docs/assets/demo.gif" width="720" alt="FleetNotch: hover the notch for the legend, click to open the drawer with Macs, servers, agents and AI accounts, ask a quick question">
+<img src="docs/assets/demo.gif" width="720" alt="Hover the notch for the legend, click to open the drawer with Macs, servers, agents and AI accounts, ask a quick question">
 
-<sub>Recorded in demo mode: every name, number and email above is made up.</sub>
+<sub>Demo recorded by the upstream FleetNotch project in demo mode: every name, number and email is made up.</sub>
 
-[Português](README.pt-BR.md) · [Install](#install) · [Uninstall](#uninstall) · [Features](#features) · [Privacy](#privacy--security) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[Why](#why-painel-notch) · [What it adds](#what-painel-notch-adds) · [Install](#install) · [Configure the new cards](#configure-the-new-cards) · [Privacy](#privacy--security) · [Credits](#credits) · [Português](README.pt-BR.md)
 
 </div>
 
-> **Painel Notch** is [Matheus Frota](https://github.com/mhrzfrota)'s fork of [FleetNotch](https://github.com/bisnishub/fleetnotch) by
-> [Edu Cavalcanti](https://www.instagram.com/eduardocavalcanti/), for people who run their work from **one Mac**. On top of everything
-> FleetNotch does, it adds four read-only cards (Settings › Agents › Type):
->
-> | Type | What it watches | Turns amber / red when |
-> |---|---|---|
-> | `sites` | your websites (and, optionally, the last Vercel deploy of each) | a site is slow / down or a deploy failed |
-> | `metaads` | today's spend, conversations and active campaigns of a Meta ad account | cost per conversation above your limit / no campaign running |
-> | `git` | every repo in a folder: uncommitted changes and unpushed commits | work left unsaved for more than N days |
-> | `foco` | the weekly-focus note of your notes vault (`Semana de: YYYY-MM-DD`) | the note is more than 7 days old |
->
-> Tokens (Vercel, Meta) go to the Keychain from the Settings window, never to `config.json`. Example: [docs/config-mf-exemplo.json](docs/config-mf-exemplo.json),
-> details in [docs/agents.md](docs/agents.md). Install exactly like FleetNotch: `git clone https://github.com/mhrzfrota/painel-notch && cd painel-notch && ./install.sh`.
+## Why Painel Notch
+
+I am a solo developer. On a normal day I have Claude Code and Codex working in several repositories, a handful of client websites in production
+and a weekly plan in a notes vault. The questions I kept asking were always the same: *is any client site down? did a deploy fail? did I leave
+work uncommitted somewhere? how close am I to my AI limits? is my weekly plan still current?*
+
+[FleetNotch](https://github.com/bisnishub/fleetnotch), by Edu Cavalcanti, already answered the fleet part beautifully: one dot per machine in the
+notch, amber or red only when something needs you. Painel Notch is my fork of it, extended for the **one-Mac freelancer or small studio**:
+everything FleetNotch does, plus cards for the things that break a client relationship when nobody is looking.
+
+## What Painel Notch adds
+
+Four read-only card types (Settings › Agents › Type), each one a small, tested collector in Python's standard library:
+
+| Type | What it watches | Turns amber / red when |
+|---|---|---|
+| `sites` | your websites, and optionally the last Vercel deploy of each | a site is slow or down, or the last deploy failed |
+| `metaads` | today's spend, conversations and active campaigns of a Meta ad account | cost per conversation goes above your limit, or no campaign is running |
+| `git` | every repository in a folder: uncommitted changes and unpushed commits | work has been left unsaved for more than N days |
+| `foco` | the weekly-focus note in your notes vault (a line like `Semana de: YYYY-MM-DD`) | the note is more than 7 days old |
+
+Also in this fork:
+
+- **Settings keep your fields.** The Settings window round-trips every field of the new card types (covered by a test that runs the real Swift `ConfigStore`).
+- **Translated.** The new strings pass the same translation check as the rest of the app (English, Spanish and French; `python3 teste_i18n.py`).
+- **Tokens never touch `config.json`.** Vercel and Meta tokens are saved to the Keychain from the Settings window.
+
+## Install
+
+Requires macOS 14 or later and the Xcode Command Line Tools (`xcode-select --install`). The app is built on your own Mac; nothing is downloaded at runtime.
+
+```bash
+git clone https://github.com/mhrzfrota/painel-notch
+cd painel-notch
+./install.sh
+```
+
+The installer compiles the app, puts it in `~/Applications` and starts it at login. To remove it, see [Uninstall](#uninstall).
+
+## Configure the new cards
+
+Add the cards from Settings › Agents, or paste them into `config.json` (full example in [docs/config-mf-exemplo.json](docs/config-mf-exemplo.json),
+field reference in [docs/agents.md](docs/agents.md)):
+
+```json
+{
+  "agentes": [
+    { "id": "sites", "tipo": "sites", "nome": "Sites",
+      "sites": [{ "nome": "Client A", "url": "https://example.com" }],
+      "vercelProjetos": { "Client A": "prj_example" } },
+    { "id": "git", "tipo": "git", "nome": "Git", "pasta": "~/Projects", "dias": 1 },
+    { "id": "foco", "tipo": "foco", "nome": "Weekly focus", "arquivo": "~/Notes/weekly-focus.md" }
+  ]
+}
+```
+
+Run the collector tests with `python3 teste_coleta.py`.
+
+## Credits
+
+Painel Notch is a fork of **[FleetNotch](https://github.com/bisnishub/fleetnotch)** by [Edu Cavalcanti](https://www.instagram.com/eduardocavalcanti/),
+released under the MIT License. All of the core app (the notch, the drawer, rings, Macs, servers, AI accounts, email, quick ask, settings and the
+first-run assistant) is his work; this fork adds the cards above. Upstream releases are merged into this fork.
 
 ---
+
+## Everything inherited from FleetNotch
+
+The rest of this document comes from the upstream project and describes the features both apps share.
 
 Notch apps show your music. Monitoring apps show one Mac in a wall of graphs. FleetNotch answers the only question you
 ask fifty times a day: **is everything I run OK right now?** One dot per machine in the notch. Amber or red only when
@@ -126,7 +178,7 @@ Hover the closed notch and every dot, square, arrow, eye and ring gets a name:
 
 <img src="docs/assets/notch-legend.png" width="320" alt="The notch legend">
 
-## Install
+## Install details
 
 ```sh
 git clone https://github.com/bisnishub/fleetnotch && cd fleetnotch && ./install.sh
